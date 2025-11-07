@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Spy Game Swipe Reveal</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+      background: linear-gradient(135deg, #4e54c8 0%, #8f94fb 100%);
+      color: white;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 420px;
+      text-align: center;
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+      border-radius: 20px;
+      padding: 36px 28px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    h2 {
+      font-size: 2.2rem;
+      font-weight: 700;
+      margin-bottom: 16px;
+      color: #ffffff;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+    }
+
+    p {
+      font-size: 1rem;
+      margin-bottom: 20px;
+      color: rgba(255, 255, 255, 0.95);
+    }
+
+    input[type="number"] {
+      padding: 14px 18px;
+      width: 100%;
+      max-width: 220px;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      border-radius: 12px;
+      margin-top: 10px;
+      font-size: 1.05rem;
+      text-align: center;
+      background: rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(5px);
+      color: white;
+      transition: all 0.3s;
+      font-weight: 500;
+    }
+
+    input[type="number"]:focus {
+      outline: none;
+      border-color: rgba(255, 255, 255, 0.6);
+      background: rgba(255, 255, 255, 0.25);
+      box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.1);
+    }
+
+    input[type="number"]::placeholder {
+      color: rgba(255, 255, 255, 0.7);
+    }
+
+    button {
+      background: linear-gradient(135deg, #ffffff 0%, #f0f0f0 100%);
+      border: none;
+      padding: 14px 32px;
+      border-radius: 12px;
+      margin-top: 20px;
+      font-size: 1.05rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+      color: #4e54c8;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+    }
+
+    button:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3); }
+    button:active { transform: translateY(0); }
+
+    .small-btn {
+      background: rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(5px);
+      color: white;
+      padding: 10px 22px;
+      border-radius: 10px;
+      margin: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      font-weight: 600;
+      font-size: 0.95rem;
+      transition: all 0.3s;
+    }
+
+    .small-btn:hover {
+      background: rgba(255, 255, 255, 0.3);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+
+    .card-area {
+      display: none;
+      position: relative;
+      margin-top: 28px;
+      height: 300px;
+      border-radius: 16px;
+      overflow: hidden;
+      background: rgba(0, 0, 0, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.1);
+    }
+
+    .back {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: white;
+      transition: all 0.4s;
+      padding: 28px;
+      text-align: center;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+      background: linear-gradient(135deg, #4e54c8 0%, #8f94fb 100%);
+    }
+
+    .front {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.25) 0%, rgba(255, 255, 255, 0.15) 100%);
+      backdrop-filter: blur(8px);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 1.15rem;
+      font-weight: 600;
+      border-radius: 16px;
+      transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+      z-index: 2;
+      padding: 28px;
+      text-align: center;
+      cursor: pointer;
+      color: white;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+    }
+
+    .front.swiped { transform: translateY(100%); }
+
+    .fade-in {
+      animation: fadeIn 0.6s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .controls {
+      margin-top: 20px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 480px) {
+      .container { padding: 28px 22px; }
+      h2 { font-size: 1.9rem; }
+      .card-area { height: 260px; }
+      .back { font-size: 1.3rem; padding: 24px; }
+      .front { font-size: 1.05rem; padding: 24px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>🎭 Spy Game</h2>
+    <p id="enterText">Enter number of players:</p>
+    <input type="number" id="playerCount" min="3" max="20" placeholder="e.g. 5">
+    <br>
+    <button id="startBtn">Start Game</button>
+
+    <div id="cardArea" class="card-area" aria-live="polite">
+      <div class="back" id="backSide" role="status">🙂 You are a Normal Player</div>
+      <div class="front" id="frontSide">Swipe down to reveal</div>
+    </div>
+
+    <div class="controls">
+      <button id="revealSpyBtn" class="small-btn hidden">Reveal Spy</button>
+      <button id="restartBtn" class="small-btn hidden">Restart Game</button>
+    </div>
+  </div>
+
+  <script>
+    const startBtn = document.getElementById('startBtn');
+    const playerInput = document.getElementById('playerCount');
+    const enterText = document.getElementById('enterText');
+    const cardArea = document.getElementById('cardArea');
+    const front = document.getElementById('frontSide');
+    const back = document.getElementById('backSide');
+    const revealSpyBtn = document.getElementById('revealSpyBtn');
+    const restartBtn = document.getElementById('restartBtn');
+
+    let totalPlayers = 0;
+    let currentPlayer = 0;
+    let spyIndex = 0;
+    let gameStarted = false;
+    let revealed = false;
+    let touchStartY = 0;
+    let gameOver = false;
+
+    startBtn.addEventListener('click', () => {
+      totalPlayers = parseInt(playerInput.value);
+      if (!totalPlayers || totalPlayers < 3) {
+        alert('Please enter at least 3 players');
+        return;
+      }
+
+      spyIndex = Math.floor(Math.random() * totalPlayers);
+      currentPlayer = 0;
+      gameStarted = true;
+      gameOver = false;
+
+      playerInput.style.display = 'none';
+      startBtn.style.display = 'none';
+      enterText.style.display = 'none';
+      cardArea.style.display = 'block';
+
+      revealSpyBtn.classList.add('hidden');
+      restartBtn.classList.add('hidden');
+
+      resetCard();
+    });
+
+    document.addEventListener('touchstart', e => {
+      if (e.touches && e.touches[0]) touchStartY = e.touches[0].clientY;
+    });
+    document.addEventListener('touchend', e => {
+      if (!e.changedTouches || !e.changedTouches[0]) return;
+      const endY = e.changedTouches[0].clientY;
+      if (endY - touchStartY > 80 && !revealed && !gameOver) revealCard();
+    });
+
+    front.addEventListener('click', () => {
+      if (gameOver) return;
+      if (!revealed) revealCard();
+      else nextPlayer();
+    });
+
+    back.addEventListener('click', () => {
+      if (gameOver) return;
+      nextPlayer();
+    });
+
+    revealSpyBtn.addEventListener('click', revealSpy);
+    restartBtn.addEventListener('click', restartGame);
+
+    function revealCard() {
+      if (!gameStarted || gameOver) return;
+      revealed = true;
+
+      if (currentPlayer === spyIndex) {
+        back.textContent = "🕵️‍♂️ You are the SPY!";
+      } else {
+        back.textContent = "🙂 You are a Normal Player";
+      }
+
+      // Keep same purple background (no red or green)
+      back.style.background = "linear-gradient(135deg, #4e54c8 0%, #8f94fb 100%)";
+
+      front.classList.add('swiped');
+    }
+
+    function nextPlayer() {
+      if (!gameStarted || gameOver) return;
+
+      front.classList.remove('swiped');
+      revealed = false;
+      currentPlayer++;
+
+      if (currentPlayer >= totalPlayers) {
+        back.textContent = "✅ All roles shown! Pass the phone and start playing!";
+        back.style.background = "linear-gradient(135deg, #3b82f6 0%, #2563eb 100%)";
+        back.classList.add("fade-in");
+        front.style.display = "none";
+        gameStarted = false;
+        gameOver = true;
+
+        revealSpyBtn.classList.remove('hidden');
+        restartBtn.classList.remove('hidden');
+      } else {
+        front.style.display = "flex";
+        setTimeout(() => resetCard(), 300);
+      }
+    }
+
+    function resetCard() {
+      front.textContent = `Player ${currentPlayer + 1}`;
+      back.textContent = "";
+      back.style.background = "linear-gradient(135deg, #4e54c8 0%, #8f94fb 100%)";
+      back.classList.remove("fade-in");
+    }
+
+    function revealSpy() {
+      if (!gameOver) return;
+      const spyPlayerNum = spyIndex + 1;
+      back.textContent = `🕵️‍♂️ The SPY was Player ${spyPlayerNum}!`;
+      back.style.background = "linear-gradient(135deg, #4e54c8 0%, #8f94fb 100%)";
+      back.classList.add("fade-in");
+      revealSpyBtn.classList.add('hidden');
+    }
+
+    function restartGame() {
+      totalPlayers = 0;
+      currentPlayer = 0;
+      spyIndex = 0;
+      gameStarted = false;
+      revealed = false;
+      gameOver = false;
+
+      playerInput.value = '';
+      playerInput.style.display = 'inline-block';
+      startBtn.style.display = 'inline-block';
+      enterText.style.display = 'block';
+
+      cardArea.style.display = 'none';
+      front.style.display = 'flex';
+      front.classList.remove('swiped');
+      front.textContent = '';
+      back.textContent = '';
+      back.style.background = 'linear-gradient(135deg, #4e54c8 0%, #8f94fb 100%)';
+      back.classList.remove('fade-in');
+
+      revealSpyBtn.classList.add('hidden');
+      restartBtn.classList.add('hidden');
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.code === 'Space') {
+        e.preventDefault();
+        if (!gameOver) {
+          if (!revealed) revealCard();
+          else nextPlayer();
+        }
+      }
+    });
+  </script>
+</body>
+</html>
